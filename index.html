@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المنصة الإسلامية</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            transition: background-color 0.3s, color 0.3s;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .night-mode {
+            background-color: #1a1a2e;
+            color: #f0f0f0;
+        }
+        .night-mode .card {
+            background-color: #16213e;
+            color: #f0f0f0;
+            border-color: #0f3460;
+        }
+        .night-mode .navbar {
+            background-color: #0f3460 !important;
+        }
+        .night-mode .list-group-item {
+            background-color: #16213e;
+            color: #f0f0f0;
+            border-color: #0f3460;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background-color: #fff;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1050;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .sidebar.open {
+            right: 0;
+        }
+        .night-mode .sidebar {
+            background-color: #16213e;
+            color: #f0f0f0;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1040;
+            display: none;
+        }
+        .overlay.show {
+            display: block;
+        }
+        .settings-menu {
+            position: absolute;
+            top: 60px;
+            left: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            padding: 10px;
+            z-index: 1060;
+            display: none;
+        }
+        .night-mode .settings-menu {
+            background: #16213e;
+            color: white;
+        }
+        .settings-menu.show {
+            display: block;
+        }
+        .settings-icon {
+            cursor: pointer;
+            font-size: 1.5rem;
+            margin-left: 15px;
+        }
+        .quran-page-img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .prayer-time-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 5px 0;
+        }
+        .night-mode .prayer-time-card {
+            background: #0f3460;
+        }
+        .btn-floating {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #28a745;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 1030;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar" id="sidebar">
+        <h4 class="text-center mb-4">القائمة الرئيسية</h4>
+        <div class="list-group">
+            <a href="#" class="list-group-item list-group-item-action" data-page="home"><i class="fas fa-home ms-2"></i>الصفحة الرئيسية</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="quran"><i class="fas fa-quran ms-2"></i>القرآن الكريم</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="prayer"><i class="fas fa-mosque ms-2"></i>مواقيت الصلاة</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="azkar"><i class="fas fa-praying-hands ms-2"></i>الأذكار</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="dua"><i class="fas fa-hands ms-2"></i>الأدعية</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="tasbeeh"><i class="fas fa-circle ms-2"></i>التسبيح</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="stories"><i class="fas fa-book-open ms-2"></i>القصص الإسلامية</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="radio"><i class="fas fa-radio ms-2"></i>الراديو الإسلامي</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="ai"><i class="fas fa-robot ms-2"></i>ذكاء اصطناعي (تفسير)</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="khatma"><i class="fas fa-list ms-2"></i>ختمة قرآن</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="quiz"><i class="fas fa-question-circle ms-2"></i>مسابقة إسلامية</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="points"><i class="fas fa-star ms-2"></i>نظام النقاط</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="reminder"><i class="fas fa-bell ms-2"></i>تذكير بالصلاة</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="admin"><i class="fas fa-cog ms-2"></i>لوحة تحكم Admin</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="profile"><i class="fas fa-user ms-2"></i>الملف الشخصي</a>
+            <a href="#" class="list-group-item list-group-item-action" data-page="logout" id="logoutBtn"><i class="fas fa-sign-out-alt ms-2"></i>تسجيل خروج</a>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light" id="menuToggle"><i class="fas fa-bars"></i></button>
+            <a class="navbar-brand mx-auto" href="#">المنصة الإسلامية</a>
+            <div class="d-flex">
+                <span class="settings-icon" id="settingsToggle"><i class="fas fa-ellipsis-v"></i></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Settings Menu -->
+    <div class="settings-menu" id="settingsMenu">
+        <a href="https://t.me/a_73a3" target="_blank" class="d-block p-2 text-decoration-none"><i class="fab fa-telegram ms-2"></i>قناة الريس</a>
+        <div class="dropdown-divider"></div>
+        <a href="#" id="nightModeToggle" class="d-block p-2 text-decoration-none"><i class="fas fa-moon ms-2"></i>الوضع الليلي</a>
+        <a href="#" id="languageToggle" class="d-block p-2 text-decoration-none"><i class="fas fa-language ms-2"></i>English</a>
+        <a href="#" id="colorPicker" class="d-block p-2 text-decoration-none"><i class="fas fa-palette ms-2"></i>تغيير الألوان</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mt-4" id="mainContent">
+        <!-- سيتم تحميل المحتوى هنا ديناميكياً -->
+    </div>
+
+    <!-- Floating Button for Quick Access -->
+    <div class="btn-floating" id="quickAccess">
+        <i class="fas fa-quran"></i>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="authModalTitle">تسجيل الدخول</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="authModalBody">
+                    <!-- سيتم تحميل نموذج تسجيل الدخول أو إنشاء حساب هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== التهيئة والمتغيرات العامة ====================
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let nightMode = localStorage.getItem('nightMode') === 'true';
+        let currentPage = 'home';
+        let tasbeehCount = 0;
+        let quranPage = 1; // آخر صفحة قرآن
+
+        // عناصر DOM
+        const mainContent = document.getElementById('mainContent');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const menuToggle = document.getElementById('menuToggle');
+        const settingsToggle = document.getElementById('settingsToggle');
+        const settingsMenu = document.getElementById('settingsMenu');
+        const authModal = new bootstrap.Modal(document.getElementById('authModal'));
+        const logoutBtn = document.getElementById('logoutBtn');
+        const nightModeToggle = document.getElementById('nightModeToggle');
+        const languageToggle = document.getElementById('languageToggle');
+        const colorPicker = document.getElementById('colorPicker');
+        const quickAccess = document.getElementById('quickAccess');
+
+        // ==================== التحقق من تسجيل الدخول ====================
+        function checkAuth() {
+            if (!currentUser) {
+                showAuthModal();
+                return false;
+            }
+            return true;
+        }
+
+        function showAuthModal() {
+            document.getElementById('authModalTitle').innerText = 'تسجيل الدخول';
+            document.getElementById('authModalBody').innerHTML = `
+                <p class="text-center mb-4">تم تطوير التطبيق الإسلامي بواسطة الريس<br>رابط القناة: <a href="https://t.me/a_73a3" target="_blank">https://t.me/a_73a3</a><br>يوزر الريس: l_PDs</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" onclick="showLoginForm()">تسجيل دخول بحساب قديم</button>
+                    <button class="btn btn-success" onclick="showRegisterForm()">إنشاء حساب جديد</button>
+                </div>
+            `;
+            authModal.show();
+        }
+
+        window.showLoginForm = function() {
+            document.getElementById('authModalTitle').innerText = 'تسجيل الدخول';
+            document.getElementById('authModalBody').innerHTML = `
+                <form onsubmit="login(event)">
+                    <div class="mb-3">
+                        <label for="loginEmail" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="loginEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPassword" class="form-label">كلمة السر</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">دخول</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#" onclick="showRegisterForm()">ليس لديك حساب؟ أنشئ واحداً</a>
+                </div>
+            `;
+        };
+
+        window.showRegisterForm = function() {
+            document.getElementById('authModalTitle').innerText = 'إنشاء حساب جديد';
+            document.getElementById('authModalBody').innerHTML = `
+                <form onsubmit="register(event)">
+                    <div class="mb-3">
+                        <label for="regName" class="form-label">الاسم</label>
+                        <input type="text" class="form-control" id="regName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="regEmail" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="regEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="regPassword" class="form-label">كلمة السر</label>
+                        <input type="password" class="form-control" id="regPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">تسجيل</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#" onclick="showLoginForm()">لديك حساب؟ سجل دخول</a>
+                </div>
+            `;
+        };
+
+        window.login = function(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                authModal.hide();
+                loadPage(currentPage);
+                updateUIForUser();
+            } else {
+                alert('البريد أو كلمة السر غير صحيحة');
+            }
+        };
+
+        window.register = function(event) {
+            event.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            if (users.find(u => u.email === email)) {
+                alert('البريد الإلكتروني مستخدم بالفعل');
+                return;
+            }
+            const newUser = { name, email, password, points: 0, favorites: [], lastQuranPage: 1, tasbeeh: 0 };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            authModal.hide();
+            loadPage(currentPage);
+            updateUIForUser();
+        };
+
+        function updateUIForUser() {
+            if (currentUser) {
+                // تحديث واجهة المستخدم بعد تسجيل الدخول
+                document.querySelectorAll('.list-group-item[data-page="profile"]').forEach(el => el.style.display = 'block');
+                logoutBtn.style.display = 'block';
+            } else {
+                document.querySelectorAll('.list-group-item[data-page="profile"]').forEach(el => el.style.display = 'none');
+                logoutBtn.style.display = 'none';
+            }
+        }
+
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUIForUser();
+            loadPage('home');
+            showAuthModal();
+        });
+
+        // ==================== تحميل الصفحات ====================
+        function loadPage(page) {
+            if (!currentUser && page !== 'home' && page !== 'login') {
+                showAuthModal();
+                return;
+            }
+            currentPage = page;
+            switch(page) {
+                case 'home': loadHome(); break;
+                case 'quran': loadQuran(); break;
+                case 'prayer': loadPrayer(); break;
+                case 'azkar': loadAzkar(); break;
+                case 'dua': loadDua(); break;
+                case 'tasbeeh': loadTasbeeh(); break;
+                case 'stories': loadStories(); break;
+                case 'radio': loadRadio(); break;
+                case 'ai': loadAI(); break;
+                case 'khatma': loadKhatma(); break;
+                case 'quiz': loadQuiz(); break;
+                case 'points': loadPoints(); break;
+                case 'reminder': loadReminder(); break;
+                case 'admin': loadAdmin(); break;
+                case 'profile': loadProfile(); break;
+                default: loadHome();
+            }
+        }
+
+        // ==================== الصفحة الرئيسية ====================
+        function loadHome() {
+            mainContent.innerHTML = `
+                <div class="text-center mb-4">
+                    <h1>بسم الله الرحمن الرحيم</h1>
+                    <p class="lead">تم تطوير هذا التطبيق الإسلامي بواسطة <strong>الريس</strong></p>
+                    <p>رابط القناة: <a href="https://t.me/a_73a3" target="_blank">https://t.me/a_73a3</a> | يوزر: l_PDs</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-quran fa-3x mb-3 text-success"></i>
+                                <h5 class="card-title">القرآن الكريم</h5>
+                                <p class="card-text">اقرأ واستمع إلى آيات القرآن</p>
+                                <a href="#" class="btn btn-success" onclick="loadPage('quran')">اذهب</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-mosque fa-3x mb-3 text-success"></i>
+                                <h5 class="card-title">مواقيت الصلاة</h5>
+                                <p class="card-text">مواقيت الصلاة حسب مدن العراق</p>
+                                <a href="#" class="btn btn-success" onclick="loadPage('prayer')">اذهب</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-praying-hands fa-3x mb-3 text-success"></i>
+                                <h5 class="card-title">الأذكار</h5>
+                                <p class="card-text">أذكار الصباح والمساء</p>
+                                <a href="#" class="btn btn-success" onclick="loadPage('azkar')">اذهب</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== القرآن الكريم ====================
+        function loadQuran() {
+            if (!checkAuth()) return;
+            const lastPage = currentUser?.lastQuranPage || 1;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">القرآن الكريم</h2>
+                <div class="mb-3 d-flex gap-2 flex-wrap">
+                    <input type="number" id="pageInput" class="form-control w-auto" placeholder="رقم الصفحة" min="1" max="604" value="${lastPage}">
+                    <button class="btn btn-success" onclick="goToPage()">انتقال</button>
+                    <button class="btn btn-outline-success" onclick="searchSurah()">بحث عن سورة</button>
+                    <button class="btn btn-outline-success" onclick="playSurahAudio()">تشغيل تلاوة</button>
+                </div>
+                <div class="text-center">
+                    <img src="https://quran.ksu.edu.sa/png_big/${lastPage}.png" class="quran-page-img" id="quranImage" alt="صفحة القرآن">
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <button class="btn btn-success" onclick="changeQuranPage(-1)">السابق</button>
+                    <span>الصفحة <span id="currentPage">${lastPage}</span> / 604</span>
+                    <button class="btn btn-success" onclick="changeQuranPage(1)">التالي</button>
+                </div>
+                <div class="mt-3">
+                    <button class="btn btn-warning" onclick="saveFavoritePage()"><i class="far fa-star"></i> حفظ الصفحة مفضلة</button>
+                    <button class="btn btn-info" onclick="showTafsir()">تفسير الآية</button>
+                </div>
+            `;
+            quranPage = lastPage;
+        }
+
+        window.goToPage = function() {
+            const page = parseInt(document.getElementById('pageInput').value);
+            if (page >= 1 && page <= 604) {
+                quranPage = page;
+                document.getElementById('quranImage').src = `https://quran.ksu.edu.sa/png_big/${page}.png`;
+                document.getElementById('currentPage').innerText = page;
+                if (currentUser) {
+                    currentUser.lastQuranPage = page;
+                    updateCurrentUser();
+                }
+            } else alert('رقم الصفحة غير صحيح');
+        };
+
+        window.changeQuranPage = function(delta) {
+            let newPage = quranPage + delta;
+            if (newPage >= 1 && newPage <= 604) {
+                quranPage = newPage;
+                document.getElementById('quranImage').src = `https://quran.ksu.edu.sa/png_big/${newPage}.png`;
+                document.getElementById('currentPage').innerText = newPage;
+                document.getElementById('pageInput').value = newPage;
+                if (currentUser) {
+                    currentUser.lastQuranPage = newPage;
+                    updateCurrentUser();
+                }
+            } else alert('لا توجد صفحات أخرى');
+        };
+
+        window.saveFavoritePage = function() {
+            if (!currentUser) return;
+            if (!currentUser.favorites) currentUser.favorites = [];
+            if (!currentUser.favorites.includes(quranPage)) {
+                currentUser.favorites.push(quranPage);
+                updateCurrentUser();
+                alert('تم حفظ الصفحة في المفضلة');
+            } else alert('الصفحة موجودة بالفعل في المفضلة');
+        };
+
+        window.showTafsir = function() {
+            alert('هنا سيتم عرض التفسير (يمكن ربطه بـ API)');
+        };
+
+        // ==================== مواقيت الصلاة ====================
+        function loadPrayer() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">مواقيت الصلاة</h2>
+                <div class="mb-3">
+                    <select class="form-select" id="citySelect">
+                        <option value="بغداد">بغداد</option>
+                        <option value="البصرة">البصرة</option>
+                        <option value="نينوى">نينوى</option>
+                        <option value="كربلاء">كربلاء</option>
+                        <option value="النجف">النجف</option>
+                        <option value="واسط">واسط</option>
+                        <option value="السليمانية">السليمانية</option>
+                        <option value="دهوك">دهوك</option>
+                        <option value="المثنى">المثنى</option>
+                        <option value="بابل">بابل</option>
+                        <option value="ديالى">ديالى</option>
+                        <option value="ذي قار">ذي قار</option>
+                        <option value="الأنبار">الأنبار</option>
+                        <option value="كركوك">كركوك</option>
+                        <option value="صلاح الدين">صلاح الدين</option>
+                        <option value="ميسان">ميسان</option>
+                        <option value="القادسية">القادسية</option>
+                    </select>
+                    <button class="btn btn-success mt-2" onclick="getPrayerTimes()">عرض المواقيت</button>
+                </div>
+                <div id="prayerTimesResult" class="mt-3"></div>
+                <div class="mt-3">
+                    <button class="btn btn-outline-success" onclick="getQiblaDirection()">اتجاه القبلة</button>
+                    <button class="btn btn-outline-success" onclick="getNearbyMosques()">مساجد قريبة</button>
+                </div>
+            `;
+        }
+
+        window.getPrayerTimes = function() {
+            const city = document.getElementById('citySelect').value;
+            fetch(`https://api.aladhan.com/v1/timingsByCity?city=${city}&country=IQ&method=5`)
+                .then(res => res.json())
+                .then(data => {
+                    const t = data.data.timings;
+                    const fixTime = (time) => {
+                        let [h, m] = time.split(':').map(Number);
+                        let period = h < 12 ? 'ص' : 'م';
+                        h = h % 12 || 12;
+                        return `${h}:${m} ${period}`;
+                    };
+                    document.getElementById('prayerTimesResult').innerHTML = `
+                        <div class="prayer-time-card">الفجر: ${fixTime(t.Fajr)}</div>
+                        <div class="prayer-time-card">الشروق: ${fixTime(t.Sunrise)}</div>
+                        <div class="prayer-time-card">الظهر: ${fixTime(t.Dhuhr)}</div>
+                        <div class="prayer-time-card">العصر: ${fixTime(t.Asr)}</div>
+                        <div class="prayer-time-card">المغرب: ${fixTime(t.Maghrib)}</div>
+                        <div class="prayer-time-card">العشاء: ${fixTime(t.Isha)}</div>
+                    `;
+                })
+                .catch(() => alert('حدث خطأ في جلب البيانات'));
+        };
+
+        window.getQiblaDirection = function() {
+            alert('هنا سيتم تحديد اتجاه القبلة باستخدام GPS');
+        };
+
+        window.getNearbyMosques = function() {
+            alert('هنا سيتم عرض المساجد القريبة');
+        };
+
+        // ==================== التسبيح ====================
+        function loadTasbeeh() {
+            if (!checkAuth()) return;
+            tasbeehCount = currentUser?.tasbeeh || 0;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">التسبيح</h2>
+                <div class="text-center">
+                    <div class="display-1 mb-4" id="tasbeehDisplay">${tasbeehCount}</div>
+                    <button class="btn btn-success btn-lg" onclick="increaseTasbeeh()"><i class="fas fa-plus"></i> زيادة</button>
+                    <button class="btn btn-warning btn-lg" onclick="resetTasbeeh()"><i class="fas fa-redo"></i> تصفير</button>
+                </div>
+                <div class="mt-4">
+                    <h5>أنواع التسبيح</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-success" onclick="setTasbeehType('سبحان الله')">سبحان الله</button>
+                        <button class="btn btn-outline-success" onclick="setTasbeehType('الحمد لله')">الحمد لله</button>
+                        <button class="btn btn-outline-success" onclick="setTasbeehType('لا إله إلا الله')">لا إله إلا الله</button>
+                        <button class="btn btn-outline-success" onclick="setTasbeehType('الله أكبر')">الله أكبر</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.increaseTasbeeh = function() {
+            tasbeehCount++;
+            document.getElementById('tasbeehDisplay').innerText = tasbeehCount;
+            if (currentUser) {
+                currentUser.tasbeeh = tasbeehCount;
+                updateCurrentUser();
+            }
+        };
+
+        window.resetTasbeeh = function() {
+            tasbeehCount = 0;
+            document.getElementById('tasbeehDisplay').innerText = '0';
+            if (currentUser) {
+                currentUser.tasbeeh = 0;
+                updateCurrentUser();
+            }
+        };
+
+        window.setTasbeehType = function(type) {
+            alert(`تم اختيار: ${type}`);
+        };
+
+        // ==================== الأذكار ====================
+        function loadAzkar() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">الأذكار</h2>
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showAzkar('morning')">أذكار الصباح</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showAzkar('evening')">أذكار المساء</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showAzkar('sleep')">أذكار النوم</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showAzkar('wake')">أذكار الاستيقاظ</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showAzkar('prayer')">أذكار بعد الصلاة</a>
+                </div>
+                <div id="azkarContent" class="mt-4"></div>
+            `;
+        }
+
+        window.showAzkar = function(type) {
+            let content = '';
+            if (type === 'morning') {
+                content = 'أذكار الصباح: سبحان الله وبحمده... (هنا يمكن جلب الأذكار من API)';
+            } else if (type === 'evening') {
+                content = 'أذكار المساء: أعوذ بالله من الشيطان الرجيم...';
+            } else {
+                content = 'هذا القسم قيد الإعداد';
+            }
+            document.getElementById('azkarContent').innerHTML = `<div class="alert alert-info">${content}</div>`;
+        };
+
+        // ==================== الأدعية ====================
+        function loadDua() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">الأدعية</h2>
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showDua('prophets')">أدعية الأنبياء</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showDua('quran')">أدعية من القرآن</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="showDua('daily')">أدعية يومية</a>
+                </div>
+                <div id="duaContent" class="mt-4"></div>
+            `;
+        }
+
+        window.showDua = function(type) {
+            let content = '';
+            if (type === 'prophets') {
+                content = 'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار';
+            } else {
+                content = 'هذا القسم قيد الإعداد';
+            }
+            document.getElementById('duaContent').innerHTML = `<div class="alert alert-success">${content}</div>`;
+        };
+
+        // ==================== القصص الإسلامية ====================
+        function loadStories() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">القصص الإسلامية</h2>
+                <p>قيد الإعداد ...</p>
+            `;
+        }
+
+        // ==================== الراديو الإسلامي ====================
+        function loadRadio() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">الراديو الإسلامي</h2>
+                <audio controls>
+                    <source src="https://example.com/radio.mp3" type="audio/mpeg">
+                    متصفحك لا يدعم الصوت.
+                </audio>
+                <p>قائمة القراء قيد الإعداد</p>
+            `;
+        }
+
+        // ==================== الذكاء الاصطناعي (تفسير) ====================
+        function loadAI() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">المساعد الذكي</h2>
+                <p>اكتب آية أو سؤالاً وسأحاول تفسيره:</p>
+                <textarea class="form-control" id="aiInput" rows="3"></textarea>
+                <button class="btn btn-success mt-2" onclick="askAI()">تفسير</button>
+                <div id="aiResult" class="mt-3"></div>
+            `;
+        }
+
+        window.askAI = function() {
+            const query = document.getElementById('aiInput').value;
+            if (!query) return;
+            document.getElementById('aiResult').innerHTML = 'جاري المعالجة...';
+            // هنا يمكن استدعاء API للذكاء الاصطناعي مثل OpenAI
+            setTimeout(() => {
+                document.getElementById('aiResult').innerHTML = `(تفسير افتراضي) هذه الآية تعني... يمكنك ربطها بـ OpenAI API`;
+            }, 1000);
+        };
+
+        // ==================== ختمة قرآن ====================
+        function loadKhatma() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">ختمة القرآن</h2>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success" onclick="startKhatma(30)">📅 خطة ختمة 30 يوم</button>
+                    <button class="btn btn-success" onclick="startKhatma(7)">📅 خطة ختمة 7 أيام</button>
+                    <button class="btn btn-outline-success" onclick="groupKhatma()">👥 ختمة جماعية</button>
+                </div>
+                <div id="khatmaProgress" class="mt-4"></div>
+            `;
+        }
+
+        window.startKhatma = function(days) {
+            const pagesPerDay = Math.ceil(604 / days);
+            alert(`ستقرأ ${pagesPerDay} صفحة يومياً لمدة ${days} يوم`);
+        };
+
+        window.groupKhatma = function() {
+            alert('ميزة الختمة الجماعية قيد التطوير');
+        };
+
+        // ==================== مسابقة إسلامية ====================
+        function loadQuiz() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">مسابقة إسلامية</h2>
+                <p>سؤال اليوم: كم عدد سور القرآن؟</p>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-success" onclick="answerQuiz(114)">114</button>
+                    <button class="btn btn-outline-success" onclick="answerQuiz(113)">113</button>
+                    <button class="btn btn-outline-success" onclick="answerQuiz(115)">115</button>
+                </div>
+                <div id="quizResult"></div>
+            `;
+        }
+
+        window.answerQuiz = function(ans) {
+            if (ans === 114) {
+                document.getElementById('quizResult').innerHTML = '✅ إجابة صحيحة! ربحت 10 نقاط.';
+                if (currentUser) {
+                    currentUser.points += 10;
+                    updateCurrentUser();
+                }
+            } else {
+                document.getElementById('quizResult').innerHTML = '❌ إجابة خاطئة. حاول مرة أخرى.';
+            }
+        };
+
+        // ==================== نظام النقاط ====================
+        function loadPoints() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">نظام النقاط</h2>
+                <p>نقاطك الحالية: <strong>${currentUser?.points || 0}</strong></p>
+                <h5>ترتيب المستخدمين:</h5>
+                <ul class="list-group">
+                    ${users.sort((a,b) => b.points - a.points).map((u, i) => `<li class="list-group-item">${i+1}. ${u.name} - ${u.points} نقطة</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        // ==================== تذكير بالصلاة ====================
+        function loadReminder() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">تذكير بالصلاة</h2>
+                <p>سيتم تفعيل الإشعارات قريباً</p>
+                <button class="btn btn-success" onclick="requestNotification()">طلب إذن الإشعارات</button>
+            `;
+        }
+
+        window.requestNotification = function() {
+            if (Notification.permission !== 'granted') {
+                Notification.requestPermission();
+            }
+        };
+
+        // ==================== لوحة تحكم Admin ====================
+        function loadAdmin() {
+            if (!checkAuth()) return;
+            if (currentUser.email !== 'admin@example.com') { // بسيطة للعرض
+                mainContent.innerHTML = '<h2 class="text-center text-danger">غير مصرح لك بالدخول</h2>';
+                return;
+            }
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">لوحة تحكم Admin</h2>
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action" onclick="adminManageUsers()">إدارة المستخدمين (${users.length})</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="adminAddAzkar()">إضافة أذكار</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="adminEditDua()">تعديل الأدعية</a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="adminSendNotification()">إرسال إشعار</a>
+                </div>
+            `;
+        }
+
+        window.adminManageUsers = function() {
+            alert('عدد المستخدمين: ' + users.length);
+        };
+
+        window.adminAddAzkar = function() {
+            alert('نافذة إضافة أذكار');
+        };
+
+        // ==================== الملف الشخصي ====================
+        function loadProfile() {
+            if (!checkAuth()) return;
+            mainContent.innerHTML = `
+                <h2 class="text-center mb-4">الملف الشخصي</h2>
+                <p><strong>الاسم:</strong> ${currentUser.name}</p>
+                <p><strong>البريد:</strong> ${currentUser.email}</p>
+                <p><strong>النقاط:</strong> ${currentUser.points}</p>
+                <p><strong>آخر صفحة قرآن:</strong> ${currentUser.lastQuranPage}</p>
+                <p><strong>الصفحات المفضلة:</strong> ${currentUser.favorites?.join(', ') || 'لا توجد'}</p>
+                <button class="btn btn-danger" onclick="logoutBtn.click()">تسجيل خروج</button>
+            `;
+        }
+
+        // ==================== تحديث بيانات المستخدم الحالي في localStorage ====================
+        function updateCurrentUser() {
+            if (!currentUser) return;
+            const index = users.findIndex(u => u.email === currentUser.email);
+            if (index !== -1) users[index] = currentUser;
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        }
+
+        // ==================== أحداث القوائم ====================
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        });
+
+        settingsToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsMenu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!settingsMenu.contains(e.target) && !settingsToggle.contains(e.target)) {
+                settingsMenu.classList.remove('show');
+            }
+        });
+
+        nightModeToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            nightMode = !nightMode;
+            document.body.classList.toggle('night-mode', nightMode);
+            localStorage.setItem('nightMode', nightMode);
+        });
+
+        languageToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('سيتم تغيير اللغة قريباً');
+        });
+
+        colorPicker.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('يمكنك تخصيص الألوان من الإعدادات');
+        });
+
+        quickAccess.addEventListener('click', () => {
+            loadPage('quran');
+        });
+
+        // روابط القائمة الجانبية
+        document.querySelectorAll('.list-group-item[data-page]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.dataset.page;
+                if (page === 'logout') return;
+                loadPage(page);
+                sidebar.classList.remove('open');
+                overlay.classList.remove('show');
+            });
+        });
+
+        // ==================== التهيئة الأولية ====================
+        if (nightMode) document.body.classList.add('night-mode');
+        if (!currentUser) showAuthModal();
+        else {
+            updateUIForUser();
+            loadPage('home');
+        }
+    </script>
+</body>
+</html>
